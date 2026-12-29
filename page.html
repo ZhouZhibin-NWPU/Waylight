@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>逐迹 · WAYLIGHT</title>
+<style>
+*{box-sizing:border-box}body{--a:#ffac57;margin:0;background:#09121a;color:#f7f7f3;font:14px Arial,"Microsoft YaHei",sans-serif;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header,.row,button,footer,nav,.logo{display:flex;align-items:center;gap:12px}header{position:absolute;inset:0 0 auto;height:76px;justify-content:space-between;padding:0 3%;border-bottom:1px solid #ffffff16;background:#081018d9}button,select,input,a{color:inherit;font:inherit}button,select,input[type=date]{background:#111e29e8;border:1px solid #ffffff24;border-radius:10px;padding:0 16px;height:40px;cursor:pointer;justify-content:center;color-scheme:dark}button:hover,select:hover{background:#283745}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.primary{background:var(--a);color:#211811;font-weight:bold;border:none}.primary:hover{background:#ffc580}.logo{font-size:22px;letter-spacing:2px;font-weight:bold}.logo svg{width:38px;height:36px;color:var(--a)}small,.muted{color:#a3b1bd;font-size:12px;font-weight:400;letter-spacing:.5px}.logo small{font:bold 12px Arial;letter-spacing:3px;color:#eee}main{position:absolute;left:3.4%;top:calc(76px + 5vh);pointer-events:none}main button{pointer-events:auto}#scope{padding:0 12px;font-size:13px;height:34px}#scope svg{width:15px;color:var(--a)}#tag{font-size:11px;border:1px solid #ffac5744;padding:4px 7px;color:var(--a);border-radius:6px;background:#36281c99}h1{font-size:clamp(48px,5vw,80px);margin:7px 0 16px;letter-spacing:-2px}h1 small{font-size:23px;color:var(--a);margin-left:9px}.caption{margin-top:30px;color:#bac6cd;letter-spacing:2px;font-size:13px}.stats{display:flex;gap:24px}.stats div+div{border-left:1px solid #ffffff29;padding-left:24px}.stats b{display:block;font-size:24px;margin-bottom:5px}.stats span{font-size:14px;margin-left:4px;font-weight:400}.stats svg{vertical-align:middle;width:15px;color:var(--a);margin-right:5px}
+nav{position:absolute;right:3%;top:42%;flex-direction:column;gap:6px}nav button,#help{width:40px;padding:0}#online.active{color:var(--a);border-color:#ffac5777}#info{position:absolute;left:3.5%;bottom:147px;gap:16px}#info>span{display:grid;place-items:center;border:1px solid #ffac5744;border-radius:50%;width:46px;height:46px;color:var(--a);background:#35271d}#info svg{width:25px;height:25px}#name{font-size:18px;margin:0 0 6px;max-width:62vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#index{color:var(--a);font:13px monospace;letter-spacing:1px}footer{position:absolute;inset:auto 3% 36px;padding:18px 22px;background:#0d1823f2;border:1px solid #ffffff21;border-radius:18px;box-shadow:0 8px 30px #0004;gap:18px}footer button{border:0;background:none;width:30px;padding:0}#play{height:46px;width:46px;border-radius:50%;flex-shrink:0}.rail{flex:1;position:relative;height:47px;display:flex;flex-direction:column;justify-content:space-between}.bar{position:absolute;left:0;right:0;top:10px;height:4px;background:linear-gradient(90deg,var(--a) var(--p),#384552 var(--p));border-radius:3px}.bar i{position:absolute;top:-2px;border-radius:50%;height:8px;width:8px;background:#68737d;transform:translateX(-50%)}input[type=range]{position:absolute;margin:0;width:100%;appearance:none;background:none;cursor:pointer;height:24px}input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;background:white;border-radius:50%;border:3px solid var(--a);box-shadow:0 0 12px orange}.labels{margin-top:auto;justify-content:space-between;color:#94a4b4;font:12px Arial}#speed{padding:0 9px;height:34px}aside{position:absolute;bottom:10px;right:3%;font-size:10px;color:#acbac4}dialog{width:min(440px,94%);border:1px solid #34414b;border-radius:20px;padding:26px;background:#101c26;color:white;line-height:1.7}dialog::backdrop{background:#030a11a8;backdrop-filter:blur(5px)}h2{margin:0 0 12px}dialog .row{margin-top:18px;flex-wrap:wrap}dialog input,dialog select{max-width:100%;margin:5px 0}dialog button{flex:1;white-space:nowrap}dialog a{color:var(--a)}progress{width:100%;accent-color:var(--a)}#notice{position:absolute;bottom:145px;right:4%;background:#142734;padding:12px;border-radius:10px;max-width:85%} [hidden]{display:none!important}
+@media(max-width:760px){header{height:58px}.logo small,.hide,#help{display:none}button{padding:0 9px;gap:5px;font-size:12px}main{top:74px;left:5%}.caption{margin-top:12px}h1{font-size:40px;margin:3px 0 8px}.stats b{font-size:18px}.stats{gap:12px}.stats div+div{padding-left:12px}footer{padding:10px;gap:4px;bottom:30px}#info{bottom:114px;left:5%}.labels{font-size:10px}#speed{width:52px;padding:0;font-size:12px}nav{top:46%}nav button{width:33px;height:33px}.rail{margin:0 6px}#play{width:36px;height:36px}#name{font-size:16px}aside{font-size:9px}}
+#region{height:30px;color:var(--a);font-size:12px;margin-top:8px}
+#region:not([hidden])+.caption{margin-top:12px}
+#ranges{gap:5px}#ranges button{padding:0 6px;font-size:13px}
+#group{width:100%;margin-top:14px;text-overflow:ellipsis}#dates{gap:5px}#dates input{padding:0 5px;min-width:0;flex:1}
+#box{max-height:93dvh}#box .row{margin-top:11px}#warn{color:var(--a);margin-top:10px;font-size:13px}
+button:disabled{opacity:.45}
+@media(max-width:480px){#box{padding:16px}#ranges button{font-size:12px;padding:0 3px}#scope{font-size:11px;gap:3px}#dates input{font-size:12px}}
+body{font-variant-numeric:tabular-nums}
+header{background:linear-gradient(180deg,#070f17,#0c1722aa);backdrop-filter:blur(15px)}
+header button{gap:8px}header button span{margin-left:-8px}
+#review{color:#ffd3a2;border-color:#ffc48049}
+button,select{transition:background .18s,border-color .18s,box-shadow .18s}
+.primary{background:linear-gradient(120deg,#ffc177,#ff9c4e);box-shadow:0 3px 21px #f4962e1f}
+.primary:hover{box-shadow:0 3px 24px #ff932e55}
+#scope,#region{background:#0b1925ba;backdrop-filter:blur(10px)}
+#scope:hover,#region:hover{border-color:#ffb262a8}
+#info>span{box-shadow:0 0 24px #ffa2491a}
+#info small{white-space:pre}
+#name{font-weight:600}
+#more{margin-top:9px;color:#abb8c4;font-size:13px}
+#more:empty{display:none}
+.rail{height:53px}
+.bar{top:24px;height:3px}.bar i{display:none}
+#seek{top:0;height:43px;z-index:1}
+#seek::-webkit-slider-thumb{margin-top:8px}
+#wave{position:absolute;display:flex;justify-content:space-around;align-items:end;inset:0 0 auto;height:20px;gap:1px;pointer-events:none}
+#wave b{display:block;flex:1;max-width:48px;border-radius:3px 3px 1px 1px;background:#35495a}
+#wave b.past{background:#b37841}
+#wave b.now{background:var(--a)}
+#hint{position:absolute;bottom:65px;padding:9px 13px;white-space:nowrap;max-width:75vw;overflow:hidden;text-overflow:ellipsis;font-size:13px;background:#122332;border:1px solid #ffffff25;box-shadow:0 6px 18px #0008;border-radius:9px;pointer-events:none;z-index:3;color:#f8d1a7}
+#scale{position:absolute;bottom:145px;right:3.5%;font:12px Arial;text-align:center;color:#bacbd4;border:1px solid #8e9eaa;border-top:none;line-height:18px;pointer-events:none}
+#box:has(#poster){width:min(930px,95vw);padding:20px}
+#poster{position:static;width:auto;height:auto;max-width:100%;max-height:62dvh;display:block;margin:12px auto;cursor:default;border-radius:12px;border:1px solid #ffffff14}
+#box:has(#poster) select{flex:1;min-width:100px}
+#box:has(#poster) h2{margin:0;font-size:19px}
+#box{box-shadow:0 18px 70px #000b;background:linear-gradient(150deg,#172733,#0b141f 80%)}
+#filmInfo{padding:13px 16px;background:#ffab5710;border:1px solid #ffab5728;border-radius:12px}
+@media(max-width:760px){#scale,#more{display:none}header>.row{gap:6px}.logo{font-size:17px;gap:5px}.logo svg{width:28px}header button{font-size:12px;padding:0 8px;gap:4px;height:35px}#scope{font-size:11px}#info small{font-size:11px}#info{bottom:122px}#region{margin-top:5px}#hint{bottom:61px}#box:has(#poster){padding:13px}.rail{height:47px}.bar{top:21px}#seek{height:37px}#wave{height:17px}}
+@media(max-width:395px){header button svg{display:none}header>.row{gap:5px}#region{height:25px}}
+@media(max-height:610px){header{height:50px}main{top:60px}h1{font-size:32px;margin:2px 0 6px}.stats b{font-size:16px}#region,.caption,#more,#scale{display:none}footer{bottom:22px;padding:5px 12px}#info{bottom:94px}nav{top:18%}aside{bottom:3px}}
+#privateMode{width:17px;height:17px;accent-color:var(--a)}#box:has(#poster) label{font-size:13px;cursor:pointer}#poster{max-height:55dvh}
+@media(max-height:760px){#poster{max-height:49dvh}}
+#tripDates input{padding:0 6px;min-width:0;flex:1}
+#tripOptions label,#manualTrip summary{cursor:pointer}
+#autoTrip{accent-color:var(--a);width:17px;height:17px}
+#manualTrip{margin-top:8px;color:#ffbf77;font-size:13px}
+#clearTrip{height:30px}
+#tripOptions .muted{line-height:1.45}
+#box:has(#autoTrip){padding:17px 22px;width:min(490px,96vw)}
+#box:has(#autoTrip) .row{margin-top:7px}
+#box:has(#autoTrip) h2{font-size:19px;margin-bottom:4px}
+#box:has(#autoTrip) .row:last-child:has(#ok){position:sticky;bottom:-17px;background:#0b141f;padding:9px 0}
+</style>
+<canvas id="map"></canvas>
+<header><div class="logo"><svg viewBox="0 0 40 36"><path d="M3 28 15 6l5 9-7 13H3m16 0L29 10l9 18H26" stroke-width="3.4"/></svg>逐迹 <small>WAYLIGHT</small></div>
+<div class="row"><button id="help" title="使用说明">?</button><button id="open" data-icon="up">导入<span class="hide">轨迹</span></button><button id="review" data-icon="chart">总结</button><button id="export" class="primary" data-icon="video">导出视频</button></div></header>
+<main><div class="row"><button id="scope"></button><span id="tag">示例数据</span></div><button hidden id="region"></button><div class="caption">累计里程</div><h1><span id="km"></span><small>km</small></h1><div class="stats"><div><b id="count"></b><small data-icon="bike">运动次数</small></div><div><b id="area"></b><small data-icon="layers">已探索面积</small></div></div></main>
+<nav><button id="online" title="街道底图" data-icon="layers"></button><button id="plus" title="放大" data-icon="plus"></button><button id="minus" title="缩小" data-icon="minus"></button><button id="fit" title="全景" data-icon="fit"></button></nav>
+<div class="row" id="info"><span data-icon="bike"></span><div><h3 id="name"></h3><div class="row"><span id="index"></span><small id="detail"></small></div><div id="more"></div></div></div>
+<footer><button id="prev" title="上一条" data-icon="prev"></button><button class="primary" id="play" title="播放或暂停"></button><button id="next" title="下一条" data-icon="next"></button><div class="rail"><div id="wave"></div><div id="hint" hidden></div><div class="bar"></div><input type="range" id="seek" min="0" step="any" aria-label="回放进度"><div class="row labels"><span id="first"></span><span id="last"></span></div></div><select id="speed" aria-label="播放速度"><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option><option>8×</option></select></footer>
+<div id="scale"></div><aside id="credit"><a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://openmaptiles.org" target="_blank">OpenMapTiles</a> © <a href="https://openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a></aside>
+<input hidden type="file" id="files" multiple accept=".zip,.fit,.tcx,.gpx,.gz,.csv"><div id="notice" hidden></div><dialog id="box"></dialog>

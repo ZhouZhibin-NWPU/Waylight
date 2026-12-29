@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
+    "fflate": "^0.8.4",
+    "fit-file-parser": "^7.2.0",
+    "papaparse": "^5.7.2",
+    "pbf": "^5.2.1"
+  },
+  "name": "waylight",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node metrics-test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  }
+}
