@@ -24,9 +24,13 @@ Watch a year of rides uncover the map, street by street. The camera pulls back b
 
 ![Year in review with route diagram and monthly distance](recap.jpg)
 
+## Exclude indoor rides
+
+Click the date and expand **排除区域或活动**. Check a whole region or open **明细** to check individual activities. Click **应用** to exclude the checked records from the map, videos, posters and totals. This selection follows the listed activities across date and grouping changes. Uncheck them or click **全部恢复** to restore all. Reloading or importing a new set resets the selection. Original files stay intact.
+
 ## Keep a multi-day tour on one map
 
-The default grouping distance is 35 km. **自动合并连续长途** links consecutive rides starting within 96 hours of one another when the next start is within 25 km of the previous finish. If their combined geographic span exceeds twice the grouping distance, the camera fits the whole trip. Stages keep separate counts. Dotted camera transfers add no mileage.
+The default distance is 100 km. Grouping uses route centres, starting points and overall span, not city boundaries. Open **合并同城区域** and check two or more regions to merge them. Changing filters resets this selection. Exports hold the start for 1.1 seconds, show the first ride for at least 1.5 seconds and allow at least 0.65 seconds per subsequent ride. **自动合并连续长途** links consecutive rides starting within 96 hours of one another when the next start is within 25 km of the previous finish. If their combined geographic span exceeds twice the grouping distance, the camera fits the whole trip. Stages keep separate counts. Dotted camera transfers add no mileage.
 
 For rest days, transfers or missing stages, open the date panel and expand **指定一段行程始终同图**. Enter the first and last trip dates to keep that interval together while other regions still transition. Alternatively set **区域合并距离** to 300 or 500 km, or use **全部同图** for one fixed map. Check the transition count before applying.
 

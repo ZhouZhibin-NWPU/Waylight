@@ -41,8 +41,8 @@ function setup(rows,start){
  v.cos=1/Math.cosh(v.cy/R)
  coverage(rows,'area')
  $('tag').hidden=!sample;$('credit').hidden=!sample&&!online;$('online').classList.toggle('active',online||sample)
- $('region').hidden=groups.length<2&&!groups[selected].journey
- $('region').textContent=(groups[selected].journey?groups[selected].title:rows[0].city||groups[selected].title)+' · '+rows.length+' 次  /  共 '+groups.length+' 组  ⌄'
+ $('region').hidden=groups.length<2&&!groups[selected].journey&&!selection.excluded.size
+ $('region').textContent=(groups[selected].journey?groups[selected].title:rows[0].city||groups[selected].title)+' · '+rows.length+' 次  /  共 '+groups.length+' 组'+(selection.excluded.size?' · 已排除 '+selection.excluded.size+' 次':'')+'  ⌄'
  $('seek').max=rows.length
  $('first').textContent=fmt(rows[0].date);$('last').textContent=fmt(rows.at(-1).date)
  $('scope').innerHTML=icon('date')+(mode||$('first').textContent+' – '+$('last').textContent)+icon('down')
@@ -105,7 +105,7 @@ function paintFrame(scene,film){
  // Blur the union, so repeated paths do not introduce bright seams.
  mask.clearRect(0,0,w,h);mask.drawImage(fog.canvas,0,0);mask.beginPath()
  let tip=drawTrack(mask,a,m,v,field)
- if(pos>0)trail(mask,radius*1.45,'white')
+ if(m>0)trail(mask,radius*1.45,'white')
  c.clearRect(0,0,w,h)
  c.filter='blur('+Math.min(160,radius*.59)+'px)'
  c.drawImage(mask.canvas,0,0)
@@ -127,7 +127,7 @@ function paintFrame(scene,film){
  g.fillRect((v.x-start.x)*s/(w*.55)-1,(start.y-v.y)*s/(h*.58)-1,2,2)
  g.restore()
  g.drawImage(c.canvas,0,0);g.drawImage(ink.canvas,0,0)
- g.beginPath();drawTrack(g,a,m,v,field);trail(g,5*r,'#ff7621',14*r);trail(g,2.7*r,'#fff2bb',4*r)
+ if(m>0){g.beginPath();drawTrack(g,a,m,v,field);trail(g,5*r,'#ff7621',14*r);trail(g,2.7*r,'#fff2bb',4*r)}
  if(m>0){
  let span=Math.min(1600,90*r/s*v.cos),steps=12
  for(let n=0;n<steps;n++){
@@ -198,11 +198,11 @@ function dialog(title,html,action,fn){
  if(action)$('ok').onclick=fn
  if(!box.open)box.showModal()
 }
-import {groupByLocation} from './regions'
+import {groupByLocation,combine,DEFAULT_KM} from './regions'
 let selection,groups,selected
 function resetFilters(){
- selection={from:day(all[0].date),to:day(all.at(-1).date),kind:'',km:35,year:'',auto:true,start:'',end:''}
- groups=groupByLocation(all,35);selected=0;mode=''
+ selection={from:day(all[0].date),to:day(all.at(-1).date),kind:'',km:DEFAULT_KM,excluded:new Set(),join:[],year:'',auto:true,start:'',end:''}
+ groups=groupByLocation(all,DEFAULT_KM);selected=0;mode=''
 }
 function matches(f){
  return all.filter(a=>day(a.date)>=f.from&&day(a.date)<=f.to&&(!f.kind||a.type===f.kind))
@@ -215,20 +215,28 @@ function showGroup(index){
 }
 $('region').onclick=()=>$('scope').click()
 $('scope').onclick=()=>{
- let f={...selection},available=groups
+ let f={...selection,excluded:new Set(selection.excluded)},available=groups
  dialog('选择回放范围',`
  <div id="ranges" class="row"><button id="full">全部</button><button id="month">近 30 天</button><button id="season">近 90 天</button><button id="annual">一年总结</button></div>
  <div class="row">自然年 <select id="year"></select><button id="rolling">近 365 天</button></div>
  <div class="muted">近 N 天从最后一次运动往前算，按本地日期筛选。</div>
  <div class="row" id="dates"><input id="from" type="date">至<input id="to" type="date"></div>
  <div class="row">运动类型<select id="kind"><option value="">全部运动</option></select></div>
- <div class="row">区域合并距离<select id="kmLimit"><option value="15">15 公里</option><option value="35">35 公里</option><option value="60">60 公里</option><option value="100">100 公里</option><option value="300">300 公里 · 环岛</option><option value="500">500 公里 · 长途</option><option value="0">全部同图 · 不转场</option></select></div>
+ <div class="row">区域合并距离<select id="kmLimit"><option value="15">15 公里</option><option value="35">35 公里</option><option value="60">60 公里</option><option value="100">100 公里 · 同城推荐</option><option value="150">150 公里 · 大城市</option><option value="300">300 公里 · 环岛</option><option value="500">500 公里 · 长途</option><option value="0">全部同图 · 不转场</option></select></div>
  <div id="tripOptions">
  <label class="row"><input type="checkbox" id="autoTrip">自动合并连续长途</label>
  <div class="muted">相邻骑行出发间隔不超过 96 小时，前一站终点到下一站起点不超过 25 公里。长途地图会自动扩大。</div>
  <details id="manualTrip"><summary>指定一段行程始终同图</summary>
  <div class="row" id="tripDates"><input type="date" aria-label="行程开始" id="tripStart">至<input type="date" aria-label="行程结束" id="tripEnd"></div>
  <div class="row"><small>仅合并所选日期内的活动，其他区域照常转场。</small><button id="clearTrip">清除</button></div></details></div>
+ <details id="omitBox"><summary id="omitLabel">排除区域或活动</summary>
+ <div class="muted">勾选要排除的区域，或展开明细只排除某次骑行。地图、统计、海报和视频都会跳过勾选的记录。</div>
+ <div id="omitList"></div>
+ <div class="row"><small>本次导入内生效，刷新或重新导入后重置。</small><button id="restoreAll">全部恢复</button></div>
+ </details>
+ <details id="joinBox" hidden><summary id="joinLabel">合并同城区域</summary>
+ <small>勾选同城的两组或更多组，其他城市照常转场。更改上方筛选条件会重置勾选。</small>
+ <div id="joinList"></div></details>
  <select aria-label="回放区域" id="group"></select>
 
  <div id="warn"></div>`,'应用',()=>{
@@ -257,7 +265,9 @@ $('scope').onclick=()=>{
  }
  $('ok').disabled=!g
  }
- function refresh(index=0){
+ function refresh(index=0,restore=false){
+ if(!restore)f.join=[]
+ $("joinBox").hidden=true; $("omitBox").hidden=true
  $('from').value=f.from;$('to').value=f.to
  $('annual').classList.toggle('primary',!!f.year)
  $('tripOptions').hidden=!f.km
@@ -270,13 +280,85 @@ $('scope').onclick=()=>{
  }
  manual={start,end}
  }
- available=groupByLocation(filtered,f.km,f.auto,manual)
+ const raw=groupByLocation(filtered,f.km,f.auto,manual)
+ $('omitBox').hidden=false
+ $('omitList').replaceChildren()
+ const updateChecks=[]
+ function omit(rows,checked){
+ const old=available[+$('group').value]
+ for(const a of rows){if(checked)f.excluded.add(a);else f.excluded.delete(a)}
+ regroup(0,old?.rows.find(a=>!f.excluded.has(a)))
+ }
+ $('restoreAll').onclick=()=>omit([...f.excluded],false)
+ for(const g of raw){
+ const wrap=document.createElement('div'),head=document.createElement('label'),cb=document.createElement('input')
+ const title=g.journey?g.title:g.rows[0].city||g.title
+ cb.type='checkbox';cb.className='omitGroup';cb.onchange=()=>omit(g.rows,cb.checked)
+ const amount=document.createElement('small')
+ head.append(cb,document.createTextNode(title+' · '+g.rows.length+' 次'),amount)
+ const detail=document.createElement('details'),toggle=document.createElement('summary')
+ toggle.textContent=fmt(g.rows[0].date)+' · '+g.rows[0].name+'  /  明细'
+ detail.append(toggle)
+ const items=[]
+ detail.ontoggle=()=>{
+ if(!detail.open||items.length)return
+ for(const a of g.rows){
+ let row=document.createElement('label'),input=document.createElement('input')
+ input.type='checkbox';input.checked=f.excluded.has(a);input.onchange=()=>omit([a],input.checked)
+ row.append(input,document.createTextNode(fmt(a.date)+' · '+a.name+' · '+dist(a.len)+' km'))
+ detail.append(row);items.push([a,input])
+ }
+ }
+ updateChecks.push(()=>{
+ const count=g.rows.filter(a=>f.excluded.has(a)).length
+ cb.checked=count===g.rows.length;cb.indeterminate=count>0&&!cb.checked
+ amount.textContent=count?'已排除 '+count+' 次':dist(g.rows.reduce((sum,a)=>sum+a.len,0))+' km'
+ for(const [a,input] of items)input.checked=f.excluded.has(a)
+ })
+ wrap.append(head,detail);$('omitList').append(wrap)
+ }
+
+ $('joinBox').hidden=raw.length<2
+ if(restore&&f.join.length)$('joinBox').open=true
+ $('joinList').replaceChildren()
+ raw.forEach((g,i)=>{
+ let label=document.createElement('label'),cb=document.createElement('input')
+ cb.type='checkbox';cb.checked=f.join.includes(i);cb.value=i
+ let a=g.rows[0]
+ label.append(cb,document.createTextNode((g.journey?g.title:a.city||g.title)+' · '+g.rows.length+' 次 · '+fmt(a.date)+' '+a.name))
+ $('joinList').append(label)
+ })
+ function regroup(idx,anchor){
+ // Keep the original indices stable for merge choices. Exclusion belongs
+ // to the activity itself, even if later filters change the group order.
+ const kept=raw.map(g=>({...g,rows:g.rows.filter(a=>!f.excluded.has(a))}))
+ const join=f.join.filter(i=>kept[i]?.rows.length)
+ available=combine(kept,join).filter(g=>g.rows.length)
+ if(anchor)idx=Math.max(0,available.findIndex(g=>g.rows.includes(anchor)))
+ for(const update of updateChecks)update()
+ $('omitLabel').textContent='排除区域或活动'+(f.excluded.size?' · 已排除 '+f.excluded.size+' 次':'')
+ $('restoreAll').disabled=!f.excluded.size
+ $('joinBox').hidden=available.length<2&&join.length<2
+ for(const cb of $('joinList').querySelectorAll('input')){
+ cb.disabled=!kept[+cb.value].rows.length
+ cb.parentElement.hidden=cb.disabled
+ }
+
+ $('joinLabel').textContent='合并同城区域'+(join.length>=2?' · 已合并 '+join.length+' 组':'')
+
  $('group').replaceChildren()
  available.forEach((g,i)=>{
  let a=g.rows[0]
  $('group').add(new Option((g.journey?g.title:a.city||g.title)+' · '+g.rows.length+' 次 · '+fmt(a.date)+' '+a.name,i))
  })
- $('group').selectedIndex=available.length?index:-1;summary()
+ $('group').selectedIndex=available.length?Math.min(idx,available.length-1):-1;summary()
+ if(!available.length&&filtered.length)$('warn').textContent='当前范围的活动已全部排除。请至少保留一条，或选择「全部恢复」。'
+ }
+ $('joinList').onchange=()=>{
+ f.join=Array.from($('joinList').querySelectorAll('input:checked'),el=>+el.value)
+ regroup(0)
+ }
+ regroup(index)
  }
  $('group').onchange=summary
  $('kind').onchange=()=>{f.kind=$('kind').value;refresh()}
@@ -286,7 +368,7 @@ $('scope').onclick=()=>{
  for(let [id,n] of [['full',0],['month',30],['season',90],['rolling',365]])$(id).onclick=()=>{
  let d=new Date(all.at(-1).date);f.to=day(d);d.setDate(d.getDate()-n+1);f.from=day(n?d:all[0].date);f.year='';refresh()
  }
- refresh(selected)
+ refresh(selected,true)
 }
 
 $('online').onclick=()=>{
@@ -294,7 +376,7 @@ $('online').onclick=()=>{
  if(online){online=false;$('online').classList.remove('active');$('credit').hidden=true;return reload()}
  dialog('开启街道底图？','地图服务 OpenFreeMap 将收到你的 IP 和当前视野的瓦片请求，可推测大致位置。原始文件留在本机。再次点击图层按钮可关闭。','开启底图',()=>{box.close();online=true;$('online').classList.add('active');$('credit').hidden=false;reload()})
 }
-$('help').onclick=()=>dialog('如何探索','<p>按空格播放，拖动时间轴回看。滚轮缩放，拖动地图平移。点击日期可筛选运动。</p><p>暖色线条记录历史，亮点标记当前位置。探索面积用约 100 米网格估算路线两侧 500 米内的并集。缩小时会加宽光晕。</p>里程取自 GPS 折线。示例为虚构骑行，不能用于导航。','重载示例',()=>location.reload())
+$('help').onclick=()=>dialog('如何探索','<p>按空格播放，拖动时间轴回看。滚轮缩放，拖动地图平移。点击日期可筛选运动，也可展开「排除区域或活动」隐藏骑行台记录。</p><p>暖色线条记录历史，亮点标记当前位置。探索面积用约 100 米网格估算路线两侧 500 米内的并集。缩小时会加宽光晕。</p>里程取自 GPS 折线。示例为虚构骑行，不能用于导航。','重载示例',()=>location.reload())
 $('open').onclick=()=>dialog('导入运动记录','<p>选择从 <a href="https://support.strava.com/en-us/articles/15401919-how-do-i-export-my-strava-data" target="_blank">Strava 导出</a> 的 ZIP，或多选 FIT、GPX、TCX 和对应的 .gz 文件。也可以直接拖入窗口。</p><p>导入成功会替换当前数据。文件仅在本机内存中处理，刷新后清空。默认不请求在线底图。</p>','选择文件',()=>{$('files').click()})
 let busy=false
 async function upload(files){
@@ -327,8 +409,12 @@ $('export').onclick=()=>{
  plan=storyboard(scope,+$('duration').value)
  let st=totals(plan.rows)
  $('filmInfo').textContent=scope.length+' 个区域 · '+plan.switches+' 次转场 · '+plan.rows.length+' 次运动\n'+dist(st.meters)+' km  /  '+st.clock+'  /  '+(st.climb==null?'爬升无数据':st.climb+' m 爬升')
+ let first=plan.rows[0].date,lastDate=plan.rows.at(-1).date
+ $('filmInfo').textContent=fmt(first)+' — '+fmt(lastDate)+'\n'+$('filmInfo').textContent
+ if(first.getFullYear()!==lastDate.getFullYear())$('filmInfo').textContent+='\n已跨年。只看某一年，请在日期中选择「一年总结」。'
+ if(selection.excluded.size)$('filmInfo').textContent+='\n已跳过当前筛选范围内的 '+matches(selection).filter(a=>selection.excluded.has(a)).length+' 次排除记录'
  $('filmInfo').style.whiteSpace='pre-line'
- $('filmNote').textContent='预计 '+Math.ceil(plan.total-.001)+' 秒，含 '+plan.end+' 秒汇总片尾。'+(plan.total>+$('duration').value+.01?'已延长以容纳所有转场和记录。':'')+(st.note||'')+(!online&&!sample?' 当前使用离线坐标网格。':'')
+ $('filmNote').textContent='预计 '+Math.ceil(plan.total-.001)+' 秒，含 '+plan.end+' 秒汇总片尾。开场停留 1.1 秒，每条至少 0.65 秒。'+(plan.total>+$('duration').value+.01?'已延长以容纳所有转场和记录。':'')+(st.note||'')+(!online&&!sample?' 当前使用离线坐标网格。':'')
  }
  $('extent').onchange=$('duration').onchange=preview;preview()
  async function encode(){
@@ -348,9 +434,12 @@ $('export').onclick=()=>{
  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
  rec.onerror=()=>error=true
  let finished=new Promise(resolve=>rec.onstop=resolve)
- rec.start();let start=performance.now()
+ rec.start();let previous=performance.now(),t=0
  while(!cancel&&!error){
- let now=performance.now(),t=Math.min(film.total,(now-start)/1000)
+ let now=performance.now()
+ // A slow frame should extend the recording instead of skipping rides.
+ t=Math.min(film.total,t+Math.min(now-previous,80)/1000)
+ previous=now
  film.draw(t)
  el('progress').value=t/film.total;$('status').textContent='正在录制 '+Math.floor(100*t/film.total)+'%　·　请保持页面在前台'
  if(t>=film.total)break
